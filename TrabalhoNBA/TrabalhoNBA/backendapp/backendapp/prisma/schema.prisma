@@ -1,0 +1,83 @@
+// Gera o client do Prisma (prisma generate)
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Fonte de dados: usando SQLite (conforme solicitado)
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Modelo de usuário (tabela users)
+model User {
+  id           Int       @id @default(autoincrement()) // PK
+  name         String?                                   // nome opcional
+  email        String    @unique                         // email único
+  passwordHash String                                   // senha (hash)
+  role         UserRole  @default(USER)                  // role (USER/ADMIN)
+  createdAt    DateTime  @default(now())
+  profile      Profile?                                  // relação 1-1 opcional
+}
+
+// Enum para roles
+enum UserRole {
+  USER
+  ADMIN
+}
+
+// Perfil do usuário (opcional)
+model Profile {
+  id        Int      @id @default(autoincrement())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Int      @unique
+  fullName  String
+  birthDate DateTime?
+  avatarUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Time NBA
+model Team {
+  id           String   @id @default(uuid())
+  name         String   @unique
+  abbreviation String?
+  city         String?
+  logoUrl      String? 
+  conference   String  
+  titles       Int?      @default(0) 
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
+  players Player[]
+}
+
+// Jogador
+model Player {
+  id        Int          @id @default(autoincrement())
+  name      String
+  number    Int?
+  position  String?
+  heightCm  Int?
+  weightKg  Int?
+  photoUrl  String?
+  teamId    String? 
+  team      Team?        @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  season    String   @default("2024-25")
+  games     Int      @default(0)
+  points    Float    @default(0)
+  rebounds  Float    @default(0)
+  assists   Float    @default(0)
+  createdAt DateTime     @default(now())
+}
+
+// Log de transferências (registro histórico)
+model TransferLog {
+  id          Int      @id @default(autoincrement())
+  playerId    Int
+  fromTeamId  String?
+  toTeamId    String?
+  performedBy Int?
+  createdAt   DateTime @default(now())
+}
+

@@ -1,0 +1,111 @@
+
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoiYWRtaW5AbmJhLmxvY2FsIiwibmFtZSI6IkFkbWluIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzYwNzM3MTA5LCJleHAiOjE3NjA4MjM1MDl9.p98tHnRk6ZZk0za8SD3iYWuY7HbHr9syNrrDZD_oufc
+
+### 1. Login admin
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@nba.local",
+  "password": "admin123"
+}
+
+### 2. Verificar token admin
+GET http://localhost:3000/api/auth/me
+Authorization: Bearer {{adminToken}}
+
+### 3. Listar times (público)
+GET http://localhost:3000/api/teams
+
+### 4. Criar time (ADMIN)
+POST http://localhost:3000/api/teams
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Boston Celtics",
+  "conference": "East",
+  "city": "Boston"
+}
+
+### 5. Listar jogadores (público)
+GET http://localhost:3000/api/players
+
+### 6. Criar jogador (ADMIN)
+POST http://localhost:3000/api/players
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Player Demo",
+  "number": 11,
+  "position": "SG",
+  "teamId": 1
+}
+
+### 7. Transferir jogador (ADMIN)
+POST http://localhost:3000/api/players/1/transfer
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "toTeamId": 2
+}
+
+### 8. Criar usuário comum (ADMIN)
+POST http://localhost:3000/api/users
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "User Demo",
+  "email": "user.demo@nba.local",
+  "password": "user1234"
+}
+
+### 9. Login do usuário comum
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "user.demo@nba.local",
+  "password": "user1234"
+}
+
+### 10. Criar perfil do usuário
+POST http://localhost:3000/api/profiles
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "userId": 3,
+  "fullName": "User Demo Profile",
+  "birthDate": "1993-05-10T00:00:00.000Z",
+  "avatarUrl": "https://example.com/avatar.png"
+}
+
+### 11. TESTE DELETE - Deletar jogador (ADMIN)
+DELETE http://localhost:3000/api/players/3
+Authorization: Bearer {{adminToken}}
+
+### 12. TESTE DELETE - Deletar time (ADMIN)
+DELETE http://localhost:3000/api/teams/3
+Authorization: Bearer {{adminToken}}
+
+### 13. TESTE DELETE - Deletar usuário (ADMIN)
+DELETE http://localhost:3000/api/users/3
+Authorization: Bearer {{adminToken}}
+
+### 14. TESTE DELETE - Deletar perfil (ADMIN)
+DELETE http://localhost:3000/api/profiles/1
+Authorization: Bearer {{adminToken}}
+
+### 15. Verificar se foram deletados - Listar times
+GET http://localhost:3000/api/teams
+
+### 16. Verificar se foram deletados - Listar jogadores
+GET http://localhost:3000/api/players
+
+### 17. Verificar se foram deletados - Listar usuários
+GET http://localhost:3000/api/users
+Authorization: Bearer {{adminToken}}
